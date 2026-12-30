@@ -1,0 +1,440 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'gazeyuwoqeb589@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidWallet(data, uid) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'coins', 'diamonds', 'wins', 'bestKills',
+          'unlockedSkins', 'activeSkin', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'coins', 'diamonds', 'wins', 'bestKills',
+          'unlockedSkins', 'activeSkin', 'unlockedGunSkins', 'activeGunSkin',
+          'luckSpinCount', 'luckClaimedIds',
+          'xp', 'level', 'unlockedCharacters', 'activeCharacter',
+          'unlockedPets', 'activePet', 'booyahPassPremium', 'booyahClaimedTiers',
+          'guildId', 'membershipActive', 'membershipExpiresAtMs', 'membershipLastClaimMs',
+          'claimedLevelRewards', 'instagramHandle', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == uid && data.userId.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48
+        && data.coins is number && data.coins >= 0 && data.coins <= 10000000
+        && data.diamonds is number && data.diamonds >= 0 && data.diamonds <= 10000000
+        && data.wins is number && data.wins >= 0 && data.wins <= 1000000
+        && data.bestKills is number && data.bestKills >= 0 && data.bestKills <= 1000
+        && data.unlockedSkins is list && data.unlockedSkins.size() >= 1 && data.unlockedSkins.size() <= 40
+        && data.activeSkin is string && data.activeSkin.size() >= 1 && data.activeSkin.size() <= 32
+        && (!('unlockedGunSkins' in data) || (data.unlockedGunSkins is list && data.unlockedGunSkins.size() >= 1 && data.unlockedGunSkins.size() <= 30))
+        && (!('activeGunSkin' in data) || (data.activeGunSkin is string && data.activeGunSkin.size() >= 1 && data.activeGunSkin.size() <= 32))
+        && (!('luckSpinCount' in data) || (data.luckSpinCount is number && data.luckSpinCount >= 0 && data.luckSpinCount <= 10000))
+        && (!('luckClaimedIds' in data) || (data.luckClaimedIds is list && data.luckClaimedIds.size() <= 20))
+        && (!('xp' in data) || (data.xp is number && data.xp >= 0 && data.xp <= 10000000))
+        && (!('level' in data) || (data.level is number && data.level >= 1 && data.level <= 200))
+        && (!('unlockedCharacters' in data) || (data.unlockedCharacters is list && data.unlockedCharacters.size() >= 1 && data.unlockedCharacters.size() <= 20))
+        && (!('activeCharacter' in data) || (data.activeCharacter is string && data.activeCharacter.size() <= 32))
+        && (!('unlockedPets' in data) || (data.unlockedPets is list && data.unlockedPets.size() >= 1 && data.unlockedPets.size() <= 20))
+        && (!('activePet' in data) || (data.activePet is string && data.activePet.size() <= 32))
+        && (!('booyahPassPremium' in data) || data.booyahPassPremium is bool)
+        && (!('booyahClaimedTiers' in data) || (data.booyahClaimedTiers is list && data.booyahClaimedTiers.size() <= 40))
+        && (!('guildId' in data) || (data.guildId is string && data.guildId.size() <= 64))
+        && (!('membershipActive' in data) || data.membershipActive is bool)
+        && (!('membershipExpiresAtMs' in data) || (data.membershipExpiresAtMs is number && data.membershipExpiresAtMs >= 0))
+        && (!('membershipLastClaimMs' in data) || (data.membershipLastClaimMs is number && data.membershipLastClaimMs >= 0))
+        && (!('claimedLevelRewards' in data) || (data.claimedLevelRewards is list && data.claimedLevelRewards.size() <= 40))
+        && (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPackage(packageId, diamonds, priceInr) {
+      return (packageId == 'd100' && diamonds == 100 && priceInr == 80)
+        || (packageId == 'd310' && diamonds == 310 && priceInr == 240)
+        || (packageId == 'd520' && diamonds == 520 && priceInr == 390)
+        || (packageId == 'd1060' && diamonds == 1060 && priceInr == 760)
+        || (packageId == 'm899' && diamonds == 1500 && priceInr == 899);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'userId', 'playerName', 'packageId', 'diamonds', 'priceInr',
+          'utr', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'playerName', 'packageId', 'diamonds', 'priceInr',
+          'utr', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 48
+        && data.packageId is string && isValidPackage(data.packageId, data.diamonds, data.priceInr)
+        && data.utr is string && data.utr.size() >= 6 && data.utr.size() <= 40
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && data.adminNote is string && data.adminNote.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentSettings(data) {
+      return data.keys().hasAll(['upiId', 'upiName', 'qrDataUrl', 'note', 'updatedAt'])
+        && data.keys().hasOnly(['upiId', 'upiName', 'qrDataUrl', 'note', 'updatedAt'])
+        && data.upiId is string && data.upiId.size() <= 100
+        && data.upiName is string && data.upiName.size() <= 60
+        && data.qrDataUrl is string && data.qrDataUrl.size() <= 400000
+        && data.note is string && data.note.size() <= 180
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOnlinePlayer(data, uid) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'x', 'y', 'z', 'yaw', 'hp', 'alive',
+          'phase', 'skinId', 'gunSkinId', 'weaponId', 'parachuteOpen', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'x', 'y', 'z', 'yaw', 'hp', 'alive',
+          'phase', 'skinId', 'gunSkinId', 'weaponId', 'parachuteOpen',
+          'characterId', 'petId', 'kills', 'emoteId', 'crouching', 'downed', 'reviveTarget', 'updatedAt'
+        ])
+        && data.userId == uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32
+        && data.x is number && data.x >= -240 && data.x <= 240
+        && data.y is number && data.y >= -10 && data.y <= 140
+        && data.z is number && data.z >= -240 && data.z <= 240
+        && data.yaw is number
+        && data.hp is number && data.hp >= 0 && data.hp <= 100
+        && data.alive is bool
+        && data.phase is string && data.phase in ['lobby', 'plane', 'skydive', 'playing', 'paused', 'victory', 'eliminated', 'spectating']
+        && data.skinId is string && data.skinId.size() <= 32
+        && data.gunSkinId is string && data.gunSkinId.size() <= 32
+        && data.weaponId is string && data.weaponId.size() <= 16
+        && data.parachuteOpen is bool
+        && (!('characterId' in data) || (data.characterId is string && data.characterId.size() <= 32))
+        && (!('petId' in data) || (data.petId is string && data.petId.size() <= 32))
+        && (!('kills' in data) || (data.kills is number && data.kills >= 0 && data.kills <= 100))
+        && (!('emoteId' in data) || (data.emoteId is string && data.emoteId.size() <= 24))
+        && (!('crouching' in data) || data.crouching is bool)
+        && (!('downed' in data) || data.downed is bool)
+        && (!('reviveTarget' in data) || (data.reviveTarget is string && data.reviveTarget.size() <= 128))
+        && data.updatedAt is timestamp;
+    }
+
+    // Read-only admin marker collection
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Player Wallets: owner can read & create (with 0 diamonds); ONLY admin can increase diamonds!
+    match /wallets/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidWallet(incoming(), userId)
+        && incoming().diamonds == 0
+        && incoming().coins <= 500
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidWallet(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['diamonds', 'membershipActive', 'membershipExpiresAtMs', 'updatedAt'])) ||
+          (request.auth.uid == userId
+            && existing().membershipActive == true
+            && existing().membershipExpiresAtMs > request.time.toMillis()
+            && (existing().membershipLastClaimMs == 0 || request.time.toMillis() - existing().membershipLastClaimMs >= 72000000)
+            && incoming().diamonds == existing().diamonds + 60
+            && incoming().membershipLastClaimMs >= request.time.toMillis() - 120000
+            && incoming().membershipLastClaimMs <= request.time.toMillis() + 120000
+            && incoming().diff(existing()).affectedKeys().hasOnly(['diamonds', 'membershipLastClaimMs', 'updatedAt'])) ||
+          (request.auth.uid == userId
+            && incoming().diamonds <= existing().diamonds
+            && incoming().coins <= existing().coins + 450
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'coins', 'diamonds', 'wins', 'bestKills',
+              'unlockedSkins', 'activeSkin', 'unlockedGunSkins', 'activeGunSkin',
+              'luckSpinCount', 'luckClaimedIds',
+              'xp', 'level', 'unlockedCharacters', 'activeCharacter',
+              'unlockedPets', 'activePet', 'booyahPassPremium', 'booyahClaimedTiers',
+              'guildId', 'membershipLastClaimMs', 'claimedLevelRewards', 'instagramHandle', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if false;
+    }
+
+    // Public Player Profiles (non-sensitive display info for Friends, UID Search, Invites & Spectating)
+    match /publicProfiles/{userId} {
+      allow read: if isSignedIn() && isValidId(userId);
+      allow create, update: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && incoming().keys().hasAll(['userId', 'displayName', 'level', 'activeSkin', 'activeCharacter', 'guildName', 'updatedAt'])
+        && incoming().keys().hasOnly(['userId', 'displayName', 'level', 'activeSkin', 'activeCharacter', 'guildName', 'shortUid', 'vipActive', 'instagramHandle', 'updatedAt'])
+        && incoming().userId == userId
+        && incoming().displayName is string && incoming().displayName.size() <= 32
+        && incoming().level is number && incoming().level >= 1 && incoming().level <= 200
+        && incoming().activeSkin is string && incoming().activeSkin.size() <= 32
+        && incoming().activeCharacter is string && incoming().activeCharacter.size() <= 32
+        && incoming().guildName is string && incoming().guildName.size() <= 32
+        && (!('shortUid' in incoming()) || (incoming().shortUid is string && incoming().shortUid.size() <= 16))
+        && (!('vipActive' in incoming()) || incoming().vipActive is bool)
+        && (!('instagramHandle' in incoming()) || (incoming().instagramHandle is string && incoming().instagramHandle.size() <= 40))
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Profile Likes (1 like per player pair — prevents spam!)
+    match /profileLikes/{likeId} {
+      allow read: if isSignedIn() && isValidId(likeId);
+      allow create: if isVerified()
+        && isValidId(likeId)
+        && incoming().keys().hasAll(['fromId', 'toId', 'createdAt'])
+        && incoming().keys().hasOnly(['fromId', 'toId', 'createdAt'])
+        && incoming().fromId == request.auth.uid
+        && incoming().toId is string && incoming().toId != request.auth.uid && incoming().toId.size() <= 128
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Friend Requests & Accepted Friends
+    match /friendRequests/{reqId} {
+      allow read: if isSignedIn() && isValidId(reqId)
+        && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+      allow create: if isVerified() && isValidId(reqId)
+        && incoming().keys().hasAll(['fromId', 'fromName', 'toId', 'toName', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['fromId', 'fromName', 'toId', 'toName', 'status', 'createdAt'])
+        && incoming().fromId == request.auth.uid
+        && incoming().toId is string && incoming().toId != request.auth.uid && incoming().toId.size() <= 128
+        && incoming().fromName is string && incoming().fromName.size() <= 32
+        && incoming().toName is string && incoming().toName.size() <= 32
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(reqId)
+        && existing().toId == request.auth.uid
+        && incoming().fromId == existing().fromId
+        && incoming().toId == existing().toId
+        && incoming().status in ['accepted', 'rejected'];
+      allow delete: if isSignedIn()
+        && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+    }
+
+    // Real-Time Match & Group Invites
+    match /matchInvites/{invId} {
+      allow read: if isSignedIn() && isValidId(invId)
+        && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+      allow create: if isVerified() && isValidId(invId)
+        && incoming().keys().hasAll(['fromId', 'fromName', 'toId', 'roomId', 'mapVariant', 'createdAt'])
+        && incoming().keys().hasOnly(['fromId', 'fromName', 'toId', 'roomId', 'mapVariant', 'inviteType', 'roomCode', 'roomPassword', 'createdAt'])
+        && incoming().fromId == request.auth.uid
+        && incoming().fromName is string && incoming().fromName.size() <= 32
+        && incoming().toId is string && incoming().toId.size() <= 128
+        && incoming().roomId is string && incoming().roomId.size() <= 64
+        && incoming().mapVariant in ['normal', 'india']
+        && (!('inviteType' in incoming()) || incoming().inviteType in ['match', 'group', 'custom'])
+        && (!('roomCode' in incoming()) || (incoming().roomCode is string && incoming().roomCode.size() <= 12))
+        && (!('roomPassword' in incoming()) || (incoming().roomPassword is string && incoming().roomPassword.size() <= 20))
+        && incoming().createdAt == request.time;
+      allow delete: if isSignedIn()
+        && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+    }
+
+    // Guilds (Online clans)
+    match /guilds/{guildId} {
+      allow read: if isSignedIn() && isValidId(guildId);
+      allow create: if isVerified() && isValidId(guildId)
+        && incoming().keys().hasAll(['name', 'tag', 'motto', 'ownerId', 'ownerName', 'memberIds', 'level', 'createdAt'])
+        && incoming().keys().hasOnly(['name', 'tag', 'motto', 'ownerId', 'ownerName', 'memberIds', 'level', 'createdAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().name is string && incoming().name.size() >= 2 && incoming().name.size() <= 24
+        && incoming().tag is string && incoming().tag.size() >= 2 && incoming().tag.size() <= 6
+        && incoming().motto is string && incoming().motto.size() <= 80
+        && incoming().ownerName is string && incoming().ownerName.size() <= 32
+        && incoming().memberIds is list && incoming().memberIds.size() == 1 && incoming().memberIds[0] == request.auth.uid
+        && incoming().level == 1
+        && incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(guildId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().name == existing().name
+        && incoming().tag == existing().tag
+        && incoming().memberIds is list && incoming().memberIds.size() <= 40
+        && incoming().diff(existing()).affectedKeys().hasOnly(['memberIds', 'motto']);
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Custom Rooms (Open or Guild rooms: 1v1, 2v2, 4v4, or BR 10-40 players, Password & Unlimited Gloo)
+    match /customRooms/{roomId} {
+      allow read: if isSignedIn() && isValidId(roomId);
+      allow create: if isVerified() && isValidId(roomId)
+        && incoming().keys().hasAll(['code', 'name', 'hostId', 'hostName', 'mapVariant', 'maxPlayers', 'unlimitedGloo', 'playerIds', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['code', 'name', 'hostId', 'hostName', 'mapVariant', 'maxPlayers', 'unlimitedGloo', 'playerIds', 'status', 'matchFormat', 'guildId', 'password', 'createdAt'])
+        && incoming().hostId == request.auth.uid
+        && incoming().code is string && incoming().code.size() >= 4 && incoming().code.size() <= 10
+        && incoming().name is string && incoming().name.size() >= 2 && incoming().name.size() <= 28
+        && incoming().hostName is string && incoming().hostName.size() <= 32
+        && incoming().mapVariant in ['normal', 'india']
+        && incoming().maxPlayers is number && incoming().maxPlayers >= 2 && incoming().maxPlayers <= 40
+        && incoming().unlimitedGloo is bool
+        && incoming().playerIds is list && incoming().playerIds.size() <= 40
+        && incoming().status in ['waiting', 'active']
+        && (!('matchFormat' in incoming()) || incoming().matchFormat in ['1v1', '2v2', '4v4', 'br'])
+        && (!('guildId' in incoming()) || (incoming().guildId is string && incoming().guildId.size() <= 64))
+        && (!('password' in incoming()) || (incoming().password is string && incoming().password.size() <= 20))
+        && incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(roomId)
+        && incoming().hostId == existing().hostId
+        && incoming().code == existing().code
+        && incoming().playerIds is list && incoming().playerIds.size() <= 40
+        && incoming().status in ['waiting', 'active']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['playerIds', 'status']);
+      allow delete: if isSignedIn() && resource.data.hostId == request.auth.uid;
+    }
+
+    // Diamond Top-Up Orders: players submit pending orders; ONLY admin approves or rejects!
+    match /diamondOrders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().userId == existing().userId
+        && incoming().packageId == existing().packageId
+        && incoming().diamonds == existing().diamonds
+        && incoming().priceInr == existing().priceInr
+        && incoming().utr == existing().utr
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Payment QR Settings: any signed-in player can view; ONLY admin can update
+    match /settings/{settingId} {
+      allow get: if isSignedIn() && settingId == 'payment';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && settingId == 'payment'
+        && isValidPaymentSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Real-Time Online Multiplayer Rooms (sync live players + PvP hit events)
+    match /onlineRooms/{roomId} {
+      allow read: if isSignedIn() && isValidId(roomId);
+      allow create, update: if isVerified() && isValidId(roomId)
+        && incoming().keys().hasOnly(['status', 'updatedAt'])
+        && incoming().status in ['waiting', 'active']
+        && incoming().updatedAt == request.time;
+
+      match /players/{playerId} {
+        allow read: if isSignedIn() && isValidId(roomId) && isValidId(playerId);
+        allow create, update: if isVerified()
+          && isValidId(roomId)
+          && isValidId(playerId)
+          && request.auth.uid == playerId
+          && isValidOnlinePlayer(incoming(), playerId)
+          && incoming().updatedAt == request.time;
+        allow delete: if isSignedIn() && request.auth.uid == playerId;
+      }
+
+      match /hits/{hitId} {
+        allow read: if isSignedIn() && isValidId(roomId) && isValidId(hitId);
+        allow create: if isVerified()
+          && isValidId(roomId)
+          && isValidId(hitId)
+          && incoming().keys().hasAll(['fromId', 'fromName', 'toId', 'damage', 'weapon', 'headshot', 'createdAt'])
+          && incoming().keys().hasOnly(['fromId', 'fromName', 'toId', 'damage', 'weapon', 'headshot', 'createdAt'])
+          && incoming().fromId == request.auth.uid
+          && incoming().fromName is string && incoming().fromName.size() <= 32
+          && incoming().toId is string && incoming().toId.size() <= 128
+          && incoming().damage is number && incoming().damage > 0 && incoming().damage <= 200
+          && incoming().weapon is string && incoming().weapon.size() <= 20
+          && incoming().headshot is bool
+          && incoming().createdAt == request.time;
+        allow delete: if isSignedIn() && resource.data.toId == request.auth.uid;
+      }
+    }
+
+    // Player Activity Analytics (admin sees live/playing/bounced/top players; owners write only their own non-sensitive stats)
+    function isValidPlayerActivity(data, uid) {
+      return data.keys().hasAll([
+          'userId', 'shortUid', 'displayName', 'status',
+          'matchesPlayed', 'totalPlaySeconds', 'totalKills', 'lastSeenMs', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'shortUid', 'displayName', 'status',
+          'matchesPlayed', 'totalPlaySeconds', 'totalKills', 'lastSeenMs', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == uid && data.userId.size() <= 128
+        && data.shortUid is string && data.shortUid.size() <= 16
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48
+        && data.status is string && data.status in ['viewing', 'lobby', 'playing', 'left']
+        && data.matchesPlayed is number && data.matchesPlayed >= 0 && data.matchesPlayed <= 100000
+        && data.totalPlaySeconds is number && data.totalPlaySeconds >= 0 && data.totalPlaySeconds <= 100000000
+        && data.totalKills is number && data.totalKills >= 0 && data.totalKills <= 1000000
+        && data.lastSeenMs is number && data.lastSeenMs >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    match /playerActivity/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidPlayerActivity(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

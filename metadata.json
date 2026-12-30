@@ -1,0 +1,6 @@
+{
+  "name": "Plowville",
+  "description": "A cozy 3D isometric snow-plowing game in a sunlit mountain town with drift combos, shop upgrades, and playful procedural sound effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

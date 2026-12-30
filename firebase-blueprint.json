@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Player coins, diamonds, wins, unlocked skins, and active skin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 48 },
+        "coins": { "type": "number" },
+        "diamonds": { "type": "number" },
+        "wins": { "type": "number" },
+        "bestKills": { "type": "number" },
+        "unlockedSkins": { "type": "array" },
+        "activeSkin": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "coins", "diamonds", "wins", "bestKills", "unlockedSkins", "activeSkin", "createdAt", "updatedAt"]
+    },
+    "DiamondOrder": {
+      "title": "DiamondOrder",
+      "description": "Manual QR/UPI payment request submitted by a player for admin approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "maxLength": 48 },
+        "packageId": { "type": "string", "enum": ["d100", "d310", "d520", "d1060"] },
+        "diamonds": { "type": "number" },
+        "priceInr": { "type": "number" },
+        "utr": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "playerName", "packageId", "diamonds", "priceInr", "utr", "status", "adminNote", "createdAt", "updatedAt"]
+    },
+    "PaymentSettings": {
+      "title": "PaymentSettings",
+      "description": "Admin-managed QR code / UPI payment details displayed in the Diamond Store.",
+      "type": "object",
+      "properties": {
+        "upiId": { "type": "string", "maxLength": 100 },
+        "upiName": { "type": "string", "maxLength": 60 },
+        "qrDataUrl": { "type": "string", "maxLength": 400000 },
+        "note": { "type": "string", "maxLength": 180 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["upiId", "upiName", "qrDataUrl", "note", "updatedAt"]
+    },
+    "PlayerActivity": {
+      "title": "PlayerActivity",
+      "description": "Non-sensitive gameplay activity metrics for signed-in players (admin dashboard analytics).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shortUid": { "type": "string", "maxLength": 16 },
+        "displayName": { "type": "string", "maxLength": 48 },
+        "status": { "type": "string", "enum": ["viewing", "lobby", "playing", "left"] },
+        "matchesPlayed": { "type": "number" },
+        "totalPlaySeconds": { "type": "number" },
+        "totalKills": { "type": "number" },
+        "lastSeenMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shortUid", "displayName", "status", "matchesPlayed", "totalPlaySeconds", "totalKills", "lastSeenMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Per-user game wallet holding coins, diamonds, wins, and skins."
+    },
+    "/diamondOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/DiamondOrder" },
+      "description": "Diamond purchase orders pending manual QR payment verification by admin."
+    },
+    "/settings/payment": {
+      "schema": { "$ref": "#/entities/PaymentSettings" },
+      "description": "Singleton QR payment settings controlled by admin."
+    },
+    "/playerActivity/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerActivity" },
+      "description": "Per-user play activity counters (live status, matches played, playtime) readable by admin and owner."
+    }
+  }
+}

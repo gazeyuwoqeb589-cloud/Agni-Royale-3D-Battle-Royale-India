@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1ca3ec"/>
+      <stop offset="100%" stop-color="#0b4f8c"/>
+    </linearGradient>
+    <linearGradient id="chute1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8a2b"/>
+      <stop offset="100%" stop-color="#e04826"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Sun glow ring -->
+  <circle cx="256" cy="240" r="168" fill="#ffffff" fill-opacity="0.14"/>
+  <!-- Parachute Canopy -->
+  <path d="M96 232C96 138 168 78 256 78C344 78 416 138 416 232Z" fill="url(#chute1)" stroke="#1a2634" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M168 232C168 142 206 86 256 78C306 86 344 142 344 232Z" fill="#ffd166" stroke="#1a2634" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M222 232C222 145 236 88 256 78C276 88 290 145 290 232Z" fill="#ffffff" stroke="#1a2634" stroke-width="12" stroke-linejoin="round"/>
+  <!-- Chute cords -->
+  <g stroke="#fff8e8" stroke-width="7" stroke-linecap="round">
+    <line x1="126" y1="232" x2="232" y2="338"/>
+    <line x1="202" y1="232" x2="244" y2="338"/>
+    <line x1="310" y1="232" x2="268" y2="338"/>
+    <line x1="386" y1="232" x2="280" y2="338"/>
+  </g>
+  <!-- Crosshair / Battle emblem badge -->
+  <circle cx="256" cy="364" r="68" fill="#ffd166" stroke="#1a2634" stroke-width="14"/>
+  <circle cx="256" cy="364" r="38" fill="#1a2634"/>
+  <circle cx="256" cy="364" r="16" fill="#ff5a26"/>
+  <g stroke="#1a2634" stroke-width="12" stroke-linecap="round">
+    <line x1="256" y1="278" x2="256" y2="318"/>
+    <line x1="256" y1="410" x2="256" y2="450"/>
+    <line x1="170" y1="364" x2="210" y2="364"/>
+    <line x1="302" y1="364" x2="342" y2="364"/>
+  </g>
+</svg>

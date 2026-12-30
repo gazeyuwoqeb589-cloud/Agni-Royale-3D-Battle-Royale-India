@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
+    background-color: #2980b9;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: auto;
+  }
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.touch-area {
+  touch-action: none;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-pop {
+  animation: pop-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+@keyframes float-dmg {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -12px) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -46px) scale(0.92);
+  }
+}
+
+.dmg-float {
+  animation: float-dmg 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes banner-slide {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -16px) scale(0.92);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.04);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.95);
+  }
+}
+
+.banner-toast {
+  animation: banner-slide 2.1s ease-out forwards;
+}
+
+@keyframes phone-rotate-tilt {
+  0%, 15% {
+    transform: rotate(0deg);
+  }
+  45%, 75% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.phone-rotate-anim {
+  animation: phone-rotate-tilt 2.2s ease-in-out infinite;
+}
+
+/* Compact mobile landscape layout (fits inside short phone landscape & embedded previews ~220px-520px tall) */
+@media (max-height: 520px) {
+  .ls-lobby {
+    padding: 4px 6px !important;
+    gap: 3px !important;
+  }
+
+  .ls-top-bar {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+
+  .ls-profile-card {
+    padding: 2px 5px !important;
+    gap: 4px !important;
+    border-radius: 10px !important;
+  }
+
+  .ls-avatar {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 7px !important;
+    font-size: 9px !important;
+  }
+
+  .ls-nav-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, auto)) !important;
+    gap: 3px !important;
+    align-content: center;
+    overflow: visible !important;
+  }
+
+  .ls-nav-btn {
+    width: auto !important;
+    padding: 3px 6px !important;
+    font-size: 9px !important;
+    border-radius: 8px !important;
+    gap: 3px !important;
+  }
+
+  .ls-nav-btn svg {
+    width: 11px !important;
+    height: 11px !important;
+  }
+
+  .ls-nav-label {
+    display: inline !important;
+  }
+
+  .ls-brand-top {
+    display: none !important;
+  }
+
+  .ls-brand-mini {
+    display: flex !important;
+  }
+
+  .ls-start-btn {
+    padding: 4px 14px !important;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 0 rgba(15, 23, 42, 0.45) !important;
+  }
+
+  .ls-start-btn svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .ls-minimap {
+    width: 66px !important;
+    height: 66px !important;
+  }
+
+  .ls-touch-joy {
+    width: 80px !important;
+    height: 80px !important;
+    bottom: 8px !important;
+    left: 12px !important;
+  }
+
+  .ls-touch-knob {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .ls-touch-left-cluster {
+    display: grid !important;
+    grid-template-columns: repeat(2, auto) !important;
+    bottom: 8px !important;
+    left: 100px !important;
+    gap: 4px !important;
+  }
+
+  .ls-hp-bar {
+    width: 165px !important;
+  }
+
+  .ls-plane-cta {
+    bottom: 12px !important;
+  }
+
+  .ls-touch-right-cluster {
+    bottom: 8px !important;
+    right: 10px !important;
+    gap: 4px !important;
+  }
+
+  .ls-fire-btn {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .ls-fire-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .ls-act-btn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .ls-gloo-btn {
+    width: 50px !important;
+    height: 40px !important;
+  }
+}
+
+@media (max-height: 360px) {
+  .ls-lobby {
+    padding: 3px 5px !important;
+    gap: 2px !important;
+  }
+  .ls-nav-grid {
+    grid-template-columns: repeat(3, minmax(0, auto)) !important;
+    gap: 2px !important;
+  }
+  .ls-nav-btn {
+    padding: 2px 5px !important;
+    font-size: 8px !important;
+  }
+  .ls-start-btn {
+    padding: 3px 12px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* BGMI / Free Fire MAX Heroic Kill Banner & Squad MVP Animations */
+@keyframes hero-banner-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -18px) skewX(-10deg) scale(0.72);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0) skewX(-10deg) scale(1.06);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, 0) skewX(-10deg) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 0) skewX(-10deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) skewX(-10deg) scale(0.92);
+  }
+}
+
+.hero-banner {
+  animation: hero-banner-in 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes gold-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+}
+
+.hero-sweep {
+  animation: gold-sweep 1.35s ease-in-out infinite;
+}
+
+@keyframes crown-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.06);
+  }
+}
+
+.crown-anim {
+  animation: crown-bounce 2.2s ease-in-out infinite;
+}
+
+.mvp-card {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 17, 32, 0.98) 55%, rgba(28, 22, 12, 0.98) 100%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(250, 204, 21, 0.25) inset;
+}
+
+.mvp-card-victory {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 22, 10, 0.97) 52%, rgba(45, 26, 6, 0.97) 100%);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.7), 0 0 36px rgba(250, 204, 21, 0.32), 0 0 0 1px rgba(253, 224, 71, 0.45) inset;
+}
+
+
